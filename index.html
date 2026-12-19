@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bun on the Run — Kochi</title>
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="fx"></div>
+
+  <div id="top">
+    <div class="chips-left">
+      <div class="chip"><small>Speed</small><b><span id="speed">0</span> km/h</b></div>
+      <div class="chip district"><small id="regionLabel">Kochi</small><b id="districtName">Broadway</b></div>
+    </div>
+    <div class="chips-right">
+      <div class="chip time-chip">
+        <small>Kochi Time • <span id="timePeriod">DAY</span></small>
+        <div class="time-row">
+          <b id="timeClock">11:02</b>
+          <div class="time-btns">
+            <button type="button" data-tod="sunrise" title="Sunrise">🌅</button>
+            <button type="button" data-tod="day" title="Daytime">☀️</button>
+            <button type="button" data-tod="sunset" title="Sunset">🌇</button>
+            <button type="button" data-tod="night" title="Night">🌙</button>
+            <button type="button" id="timeAutoBtn" class="on" title="Auto Cycle (T)">⏱</button>
+          </div>
+        </div>
+      </div>
+      <div class="chip wallet"><small>Wallet</small><b id="wallet">₹0</b></div>
+      <div class="chip"><small>Tips</small><b id="tips">₹0</b></div>
+    </div>
+  </div>
+  <div id="toasts"></div>
+  <div id="mapWrap">
+    <canvas id="map" width="220" height="148"></canvas>
+    <div id="mapLegendMini" title="Map Symbols Legend">
+      <span class="leg-badge g">G</span><small>Garage</small>
+      <span class="leg-badge j">J</span><small>Jankar</small>
+      <span class="leg-badge c">C</span><small>Chaya</small>
+      <span class="leg-badge d">D</span><small>Delivery</small>
+      <button id="fullMapBtnHud" type="button" title="Open Full Map (Tab)">🗺️</button>
+    </div>
+    <div id="mapTip" class="hidden"></div>
+  </div>
+  <div id="freeBanner" class="hidden">🧭 Free Roam • <kbd>P</kbd> / <kbd>Esc</kbd> Switch Mode</div>
+  <div id="wp" title="Destination">▲</div>
+  <div id="prompt" class="hidden"></div>
+
+  <div id="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="bar"><span class="logo">Twinky <b>Rider</b></span><span class="pay"><small>Salary</small> <b id="salary">₹0</b></span></div>
+      <div id="orderTitle" class="order">Waiting for an order…</div>
+      <div class="row">
+        <div class="timer"><small>Delivery in</small><span id="timer">00:00</span></div>
+        <div class="meter">
+          <small>Food condition <b id="foodPct">100%</b></small>
+          <div class="track"><i id="foodBar"></i></div>
+        </div>
+      </div>
+      <div class="route"><span>🏪</span><div class="track"><i id="routeBar"></i></div><span>📍</span><small id="routeTxt">0 m</small></div>
+      <div id="special" class="special hidden"></div>
+    </div>
+  </div>
+
+  <div id="intro">
+    <div class="card">
+      <h1>Bun on the Run</h1>
+      <p class="sub"><b>Deliver Fast, Hop Faster.</b> Bunji has hot food, a wobbly scooter, and all of Kochi to cross — from Fort Kochi and Marine Drive to Broadway, Lulu Mall, and Infopark.</p>
+      <div class="keys">
+        <div><kbd>W</kbd><kbd>S</kbd> <span>accelerate / brake and reverse</span></div>
+        <div><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd><span>steer freely</span></div>
+        <div><kbd>Shift</kbd><span>boost (with steering: drift)</span></div>
+        <div><kbd>Space</kbd><span>jump</span> <kbd>E</kbd><span>pick up / hand over</span></div>
+        <div><kbd>H</kbd><span>horn</span> <kbd>M</kbd><span>mute</span> <kbd>P</kbd><span>pause</span></div>
+      </div>
+      <button id="startBtn">Start deliveries — Space</button> <button id="freeBtn">Free drive — F</button>
+    </div>
+  </div>
+  <div id="pause" class="hidden" aria-label="Pause Menu">
+    <div id="pauseMain" class="card m-card">
+      <div class="m-top">
+        <span id="pauseModePill" class="m-pill">DELIVERY MODE</span>
+      </div>
+      <h1>Paused</h1>
+      <p id="pauseSub" class="sub">Choose an action or press P / Esc to resume.</p>
+      <div class="m-stack">
+        <button id="resumeBtn" type="button">▶ Resume</button>
+        <button id="switchModeBtn" type="button" class="m-sec">🔀 Switch Mode</button>
+        <button id="guideBtn" type="button" class="m-sec">🗺️ Map &amp; Controls</button>
+        <button id="openFullMapBtn" type="button" class="m-sec">🧭 Full Map</button>
+        <button id="settingsBtn" type="button" class="m-sec">⚙️ Settings</button>
+        <button id="restartBtn" type="button" class="m-dark">↺ Restart Mission</button>
+      </div>
+    </div>
+    <div id="pauseModeView" class="card m-card hidden"></div>
+    <div id="pauseSettingsView" class="card m-card hidden"></div>
+  </div>
+
+  <div id="guideModal" class="hidden" aria-label="Map Legend and Controls Guide">
+    <div class="card m-guide-card">
+      <div class="m-top">
+        <span class="m-pill alt">QUICK RIDER GUIDE</span>
+      </div>
+      <h2>Map Symbols &amp; Controls</h2>
+      <div class="m-guide-grid">
+        <div class="m-guide-col">
+          <h3>Map Markers</h3>
+          <div class="m-leg-row"><span class="leg-badge g lg">G</span><div><b>G — Garage</b><small>Upgrade scooter performance &amp; style</small></div></div>
+          <div class="m-leg-row"><span class="leg-badge j lg">J</span><div><b>J — Jankar Ferry</b><small>Board ferry terminals across harbour</small></div></div>
+          <div class="m-leg-row"><span class="leg-badge c lg">C</span><div><b>C — Chaya Kada</b><small>Drink chai, eat snacks &amp; unlock secrets</small></div></div>
+          <div class="m-leg-row"><span class="leg-badge d lg blink">D</span><div><b>D — Active Delivery</b><small><b>Blinks</b> at active drop-off (hidden in Free Roam)</small></div></div>
+        </div>
+        <div class="m-guide-col">
+          <h3>Scooter Controls</h3>
+          <div class="m-key-list">
+            <div><kbd>W</kbd> <span>Accelerate</span></div>
+            <div><kbd>S</kbd> <span>Brake / Reverse</span></div>
+            <div><kbd>A</kbd><kbd>D</kbd> <span>Steer</span></div>
+            <div><kbd>Shift</kbd> <span>Boost / Drift</span></div>
+            <div><kbd>Space</kbd> <span>Jump</span></div>
+            <div><kbd>E</kbd> <span>Interact / Deliver</span></div>
+            <div><kbd>V</kbd> <span>Minimap Zoom</span> <kbd>Tab</kbd> <span>Full Map</span></div>
+            <div><kbd>P</kbd> / <kbd>Esc</kbd> <span>Pause &amp; Mode Switch</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="m-guide-foot">
+        <button id="guideCloseBtn" type="button">Got it — Let's Ride!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fullMap" class="hidden" aria-label="Full Map Navigation">
+    <div class="fm-panel">
+      <div class="fm-head">
+        <div>
+          <span id="fmModePill" class="m-pill">DELIVERY MODE</span>
+          <h2>Kochi &amp; Highlands Navigation Map</h2>
+        </div>
+        <div class="fm-actions">
+          <button id="fmZoomBtn" type="button" class="g-btn sec">Toggle Zoom [V]</button>
+          <button id="fmCloseBtn" type="button" class="g-btn">Close [Tab / Esc]</button>
+        </div>
+      </div>
+      <div class="fm-canvas-wrap">
+        <canvas id="fullMapCanvas" width="740" height="430"></canvas>
+        <div id="fmHoverBar" class="fm-hover">Hover or click any G, J, C, or D marker to inspect location details.</div>
+      </div>
+      <div class="fm-legend">
+        <span><span class="leg-badge g">G</span> <b>G</b> Garage</span>
+        <span><span class="leg-badge j">J</span> <b>J</b> Jankar Ferry</span>
+        <span><span class="leg-badge c">C</span> <b>C</b> Chaya Kada</span>
+        <span><span class="leg-badge d blink">D</span> <b>D</b> Active Delivery (Blinks)</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="garage" class="hidden" aria-label="Twinky Rider Garage">
+    <div class="g-panel">
+      <div class="g-head">
+        <div>
+          <span class="g-badge">TWINKY RIDER GARAGE</span>
+          <h2>Workshop &amp; Customs</h2>
+        </div>
+        <div class="g-wallet"><small>Wallet</small><b id="gWallet">₹0</b></div>
+      </div>
+      <div class="g-tabs">
+        <button id="gTabUpgrades" class="g-tab active" type="button">1 • Upgrades</button>
+        <button id="gTabCosmetics" class="g-tab" type="button">2 • Customise</button>
+      </div>
+      <div id="gMsg" class="g-msg">Drive in anytime to tune Bunji's scooter.</div>
+      <div id="gList" class="g-list"></div>
+      <div class="g-foot">
+        <small>↑↓ Select • Enter Buy/Equip • Tab Switch • Esc/E Exit</small>
+        <button id="gExitBtn" class="g-exit" type="button">Exit Garage</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="chaya" class="hidden" aria-label="Chaya Kada Hangout">
+    <div class="g-panel c-panel">
+      <div class="g-head c-head">
+        <div>
+          <span class="g-badge c-badge">ചായക്കട · CHAYA KADA HANGOUT</span>
+          <h2>Kuttappan Chettan’s Tea Shop</h2>
+        </div>
+        <div class="g-wallet"><small>Wallet</small><b id="cWallet">₹0</b></div>
+      </div>
+      <div class="g-tabs">
+        <button id="cTabChat" class="g-tab active" type="button">🗣️ Chat &amp; Gossip</button>
+        <button id="cTabMenu" class="g-tab" type="button">☕ Chai &amp; Snacks</button>
+        <button id="cTabSecret" class="g-tab" type="button">📜 Secrets (0/4)</button>
+      </div>
+      <div id="cMsg" class="c-msg">Welcome to Kuttappan Chettan’s Chaya Kada!</div>
+      <div id="cBody" class="g-list"></div>
+      <div class="g-foot">
+        <small>1-3 Choose • Tab Switch Tab • Esc/E Back to Scooter</small>
+        <button id="cExitBtn" class="g-exit" type="button">Back to Scooter</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

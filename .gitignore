@@ -1,0 +1,13 @@
+node_modules
+dist
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editor settings
+.vscode/
+
+# Logs
+*.log
